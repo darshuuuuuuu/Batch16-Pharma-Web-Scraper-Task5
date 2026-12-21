@@ -1,38 +1,32 @@
-###############################################################################
-# Script  : scrape_pharma_catalog.py
-# Task    : Batch 16 Python Task 5
-# Purpose : Scrape drug catalog HTML pages, clean the data, save it to CSV
-#           and load it into PostgreSQL
-# Input   : config/settings.ini, page_1.html, page_2.html
-# Output  : output/scraped_drug_catalog.csv, stg_scraped_drug_catalog table,
-#           logs/web_scraper.log
-#------------------------------------------------------------------------------
+######################################################################
+# #  Program     : scrape_pharma_catalog.py                            #
+# #  Task        : Batch 16 - Python Task 5                            #
+# #  Purpose     : Scrape drug catalog HTML pages, clean the data,     #
+# #                export a CSV backup and load it into PostgreSQL     #
+# #  Author      : Darshana.K                                          #
+# #  Mentor      : MadhanPrasad Mathivanan                             #
+# #  Date        : 21-12-2026                                          #
+# #  Input       : page_1.html, page_2.html, config/settings.ini       #
+# #  Output      : 1 PostgreSQL table, CSV file, logs/web_scraper.log  #
+# #  Run         : python src/scrape_pharma_catalog.py                 #
+# ######################################################################
+#
 # PSEUDOCODE
-#   START
-#     READ config/settings.ini
-#     SET UP logging to screen and log file
-#     CONNECT to PostgreSQL
-#     CREATE the table if it does not exist
-#     FOR each page in page_files
-#         IF use_local_files THEN
-#             READ the HTML from disk
-#         ELSE
-#             DOWNLOAD the HTML, and LOG an error if it fails
-#         END IF
-#         FOR each drug card on the page
-#             GET SKU and price (remove $ and commas)
-#             IF SKU or price is missing THEN SKIP with a warning
-#             CLEAN the other fields (missing tag becomes "UNKNOWN")
-#             SET cold chain True if storage tag contains "cold-chain"
-#             ADD the record to the list
-#         END FOR
-#     END FOR
-#     REMOVE duplicate SKUs, keeping the first
-#     SAVE the records to CSV
-#     TRUNCATE the table and LOAD the records
-#     LOG pages parsed, records loaded and cold-chain count
-#   END
-###############################################################################
+# ----------
+# BEGIN
+#   step_1: read settings.ini, set up logging
+#   step_2: connect to database, run SQL schema file
+#   step_3: FOR each page, read from disk (or download over HTTP)
+#   step_4: FOR each drug card:
+#               IF SKU or price is missing   -> skip with warning
+#               ELSE                         -> clean and keep
+#               missing tag                  -> "UNKNOWN"
+#               storage tag has "cold-chain" -> True, else False
+#   step_5: remove duplicate SKUs (keep first)
+#   step_6: save the records to CSV
+#   step_7: in ONE transaction: empty the table, insert new rows
+#   step_8: LOG pages parsed, records loaded, cold-chain count
+# END
 
 import configparser   # reads settings.ini
 import logging        # writes log messages
